@@ -1,0 +1,15 @@
+node_modules/
+dist/
+__pycache__/
+*.pyc
+.venv/
+.DS_Store
+*.log
+
+# Borradores locales de imágenes/iconos
+docs/imageens/
+
+# Artefactos locales de compilación y empaquetado
+*.apk
+tsconfig.tsbuildinfo
+android/.kotlin/

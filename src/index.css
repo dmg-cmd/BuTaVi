@@ -1,0 +1,53 @@
+@import "tailwindcss";
+@import "maplibre-gl/dist/maplibre-gl.css";
+
+html,
+body,
+#root {
+  height: 100%;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  background-color: #020617;
+  color: #f8fafc;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.maplibregl-ctrl-attrib {
+  font-size: 10px !important;
+  background: rgba(15, 23, 42, 0.72) !important;
+  color: #cbd5e1 !important;
+}
+.maplibregl-ctrl-attrib a {
+  color: #94a3b8 !important;
+}
+
+/* Barra de desplazamiento discreta para el perfil lineal */
+.thin-scroll::-webkit-scrollbar {
+  width: 4px;
+}
+.thin-scroll::-webkit-scrollbar-thumb {
+  background: #334155;
+  border-radius: 9999px;
+}
+
+/* Proteger métricas y controles internos de MapLibre GL frente al font-size raíz */
+.maplibregl-map {
+  font-size: 12px;
+}
+
+/* Escala proporcional de textos compactos cuando el usuario amplía la interfaz */
+html[data-text-scale="large"] .text-\[11px\],
+html[data-text-scale="xlarge"] .text-\[11px\] {
+  font-size: 0.6875rem;
+}
+html[data-text-scale="large"] .text-\[10px\],
+html[data-text-scale="xlarge"] .text-\[10px\] {
+  font-size: 0.625rem;
+}
+html[data-text-scale="large"] .text-\[9px\],
+html[data-text-scale="xlarge"] .text-\[9px\] {
+  font-size: 0.5625rem;
+}
