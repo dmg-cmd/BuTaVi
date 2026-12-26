@@ -1,6 +1,6 @@
 # BuTaVi (*Buscador Táctico para Viaje*)
 
-**Versión:** `0.5.3`
+**Versión:** `0.5.4`
 
 Aplicación móvil (**Android** y **PWA**) de planificación de viajes por carretera en **Europa Occidental y Central** (búsqueda de direcciones, rutas y POIs en 18 países) que compara precios oficiales de carburantes *Open Data* en **6 países (`ES, FR, PT, IT, SI, HR`)** y localiza **hoteles, atracciones, comida y paradas de descanso** en ruta o alrededor de un punto, con soporte offline parcial.
 
@@ -38,7 +38,7 @@ Aplicación móvil (**Android** y **PWA**) de planificación de viajes por carre
 Con *Depuración por USB* activada en el teléfono y el APK descargado o compilado en tu equipo:
 
 ```bash
-adb install -r BuTaVi-v0.5.3.apk
+adb install -r BuTaVi-v0.5.4.apk
 adb shell monkey -p com.delm.nafta -c android.intent.category.LAUNCHER 1
 ```
 
@@ -100,6 +100,6 @@ El APK generado se guarda en `android/app/build/outputs/apk/debug/app-debug.apk`
 El repositorio incluye el workflow de GitHub Actions [`.github/workflows/release.yml`](.github/workflows/release.yml). Cada vez que se sube una nueva versión a `main` (o se ejecuta manualmente vía `workflow_dispatch`), el workflow:
 
 1. Lee la versión de `package.json` y comprueba si ya existe el Release `vX.Y.Z` (sin duplicar).
-2. Compila la app web y el APK Android (`BuTaVi-vX.Y.Z.apk`) con Node.js 20, Java 21 y Android SDK.
+2. Compila la app web y el APK Android (`BuTaVi-vX.Y.Z.apk`) con Node.js 22, Java 21 y el Android SDK preinstalado.
 3. Extrae las notas de cambio desde [`docs/HISTORIAL.md`](docs/HISTORIAL.md) (con respaldo de notas automáticas de GitHub).
 4. Crea y publica el **GitHub Release** con el APK adjunto.

@@ -1,6 +1,6 @@
 {
   "name": "nafta",
-  "version": "0.5.3",
+  "version": "0.5.4",
   "private": true,
   "type": "module",
   "description": "PWA y app Android mobile-first para búsqueda de carburante más barato y paradas en ruta por Europa Occidental (ES, FR, PT, IT, SI, HR).",

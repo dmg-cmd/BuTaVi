@@ -1,6 +1,6 @@
 # Manual de Usuario — BuTaVi (*Buscador Táctico para Viaje*)
 
-**Versión documentada:** `0.5.3`
+**Versión documentada:** `0.5.4`
 
 ---
 
@@ -20,7 +20,7 @@
 La pantalla se organiza en tres zonas principales:
 
 1. **Cabecera superior compacta**
-   - **Título y versión (`BuTaVi v0.5.3`):** pulsa sobre la cabecera para **plegar o desplegar** el panel de planificación y ver más mapa.
+   - **Título y versión (`BuTaVi v0.5.4`):** pulsa sobre la cabecera para **plegar o desplegar** el panel de planificación y ver más mapa.
    - **Botón `Borrar` / `Salir`:** limpia la ruta o búsqueda actual cuando hay una sesión activa.
    - **Botón `Aa` (tamaño de texto e interfaz):** abre un panel rápido con **`A-` / `A` / `A+`** y selección directa **`Normal` (100%)**, **`Grande` (115%)** y **`XL` (130%)**. La preferencia se guarda automáticamente y no altera el mapa MapLibre GL.
    - **Botón `GPX`:** importa un archivo `.gpx` desde el dispositivo para cargar un trayecto propio.

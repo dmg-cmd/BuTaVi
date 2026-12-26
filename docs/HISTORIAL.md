@@ -2,6 +2,15 @@
 
 Registro cronológico del proyecto **BuTaVi** (anteriormente *Nafta*) siguiendo el esquema de versionado decimal base-10 (`Mayor.Medio.Inferior`).
 
+## `[0.5.4]` - 2026-12-27
+
+### Corregido
+- **Workflow de GitHub Releases (`.github/workflows/release.yml`):**
+  - Reemplazado `android-actions/setup-android@v3` (que fallaba en runners con Node.js 24) por configuración bash nativa del Android SDK preinstalado en `ubuntu-latest` y aceptación automática de licencias.
+  - Actualizadas las acciones oficiales a `actions/checkout@v7`, `actions/setup-node@v7` (`node-version: "22"`) y `actions/setup-java@v6` (Java 21), y añadido `--no-daemon` en `./gradlew assembleDebug` junto con verificación de tamaño del APK (`ls -lh`).
+- **Versionado (`package.json`, `android/app/build.gradle`, `README.md`, `docs/MANUAL_USUARIO.md`, `docs/HISTORIAL.md`):**
+  - Actualizada la versión decimal base-10 a **`0.5.4`** (`versionCode 55`).
+
 ## `[0.5.3]` - 2026-12-26
 
 ### Agregado / Mejorado
