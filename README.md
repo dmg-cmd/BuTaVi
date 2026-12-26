@@ -1,12 +1,12 @@
 # BuTaVi (*Buscador Táctico para Viaje*)
 
-**Versión:** `0.5.2`
+**Versión:** `0.5.3`
 
-Aplicación móvil (**Android** y **PWA**) de planificación de viajes por carretera en Europa que compara precios oficiales de carburantes (**España, Francia y Portugal**) y localiza **hoteles, atracciones, comida y paradas de descanso** a lo largo de tu ruta o alrededor de un punto, con soporte offline parcial.
+Aplicación móvil (**Android** y **PWA**) de planificación de viajes por carretera en **Europa Occidental y Central** (búsqueda de direcciones, rutas y POIs en 18 países) que compara precios oficiales de carburantes *Open Data* en **6 países (`ES, FR, PT, IT, SI, HR`)** y localiza **hoteles, atracciones, comida y paradas de descanso** en ruta o alrededor de un punto, con soporte offline parcial.
 
 ## Características principales
 
-- **Comparativa oficial de carburantes (ES, FR, PT):** instantánea *Open Data* particionada por GeoHash con modo automático **Gasolina 95 (Auto E10/E5)**, semáforo de precios, cálculo de desvío y ventanas de repostaje según tu vehículo.
+- **Comparativa oficial de carburantes (ES, FR, PT, IT, SI, HR):** instantánea *Open Data* en euros particionada por GeoHash con modo automático **Gasolina 95 (Auto E10/E5)**, semáforo de precios, cálculo de desvío y ventanas de repostaje según tu vehículo.
 - **5 categorías en flujo lineal sin auto-disparos:** `Gasolina`, `Hoteles`, `Atracciones`, `Comida` y `Paradas`, con distancia/radio configurable (`2` a `30 km`) y exclusividad de capas en el mapa.
 - **Modo Ruta (`A → B`) y Modo Punto Único:** autocompletado Photon, selección directa en mapa (**`📍 Mapa`** y pulsación larga), importación **`.gpx`**, rutas guardadas offline y preferencias reales con **Valhalla + respaldo OSRM** (`Más rápida`, `Más corta`, `Sin peaje`, `Sin ferry`, `Sin autopistas`).
 - **Navegación directa y accesibilidad:** apertura nativa de **Google Maps** y **Waze** en Android, hoja de ruta con datos GPS y ajuste persistente de tamaño de texto (**`Aa`**: `100%` / `115%` / `130%`).
@@ -38,7 +38,7 @@ Aplicación móvil (**Android** y **PWA**) de planificación de viajes por carre
 Con *Depuración por USB* activada en el teléfono y el APK descargado o compilado en tu equipo:
 
 ```bash
-adb install -r BuTaVi-v0.5.2.apk
+adb install -r BuTaVi-v0.5.3.apk
 adb shell monkey -p com.delm.nafta -c android.intent.category.LAUNCHER 1
 ```
 
@@ -79,7 +79,7 @@ git clone https://github.com/dmg-cmd/BuTaVi.git
 cd BuTaVi
 npm install
 
-# 2. (Opcional) Actualizar datos oficiales de carburantes (ES, FR, PT)
+# 2. (Opcional) Actualizar datos oficiales de carburantes (ES, FR, PT, IT, SI, HR)
 python etl/sync_snapshot.py
 
 # 3. Compilar la web y sincronizar con Capacitor Android

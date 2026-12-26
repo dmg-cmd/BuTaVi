@@ -19,7 +19,7 @@ export default defineConfig({
         name: "BuTaVi — Buscador Táctico para Viaje",
         short_name: "BuTaVi",
         description:
-          "Encuentra la gasolinera más rentable a lo largo de tu ruta en España, Francia y Portugal, incluso sin conexión.",
+          "Encuentra la gasolinera más rentable y paradas a lo largo de tu ruta en Europa Occidental (ES, FR, PT, IT, SI, HR), incluso sin conexión.",
         lang: "es",
         start_url: "./",
         scope: "./",

@@ -1,4 +1,4 @@
-export type CountryCode = "FR" | "ES" | "PT";
+export type CountryCode = "FR" | "ES" | "PT" | "IT" | "SI" | "HR";
 
 export type FuelCode =
   | "GASOLINE_95_E5"

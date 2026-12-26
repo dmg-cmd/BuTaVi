@@ -1,6 +1,6 @@
 # Manual de Usuario — BuTaVi (*Buscador Táctico para Viaje*)
 
-**Versión documentada:** `0.5.2`
+**Versión documentada:** `0.5.3`
 
 ---
 
@@ -8,7 +8,8 @@
 
 **BuTaVi (*Buscador Táctico para Viaje*)** es una aplicación móvil (Android y PWA) diseñada para planificar viajes por carretera y tomar decisiones rápidas en ruta:
 
-- **Carburantes más rentables** usando datos oficiales abiertos (*Open Data*) en **España, Francia y Portugal**, calculando ahorro real, desvío y ventanas de repostaje según el perfil de tu vehículo.
+- **Carburantes más rentables** usando datos oficiales abiertos (*Open Data*) en euros en **España, Francia, Portugal, Italia, Eslovenia y Croacia**, calculando ahorro real, desvío y ventanas de repostaje según el perfil de tu vehículo.
+- **Búsqueda de direcciones, rutas y POIs en 18 países de Europa Occidental y Central** (`PT, ES, AD, FR, MC, GB, IE, BE, NL, LU, DE, CH, LI, AT, IT, SM, SI, HR`) mediante Photon/Nominatim, Valhalla/OSRM y OpenStreetMap/Overpass.
 - **Alojamientos, comida, paradas y atracciones** a lo largo de la ruta o alrededor de un punto concreto mediante OpenStreetMap / Overpass.
 - **Funcionamiento offline parcial**, con instantánea local de precios de combustible, rutas guardadas y caché en el dispositivo.
 
@@ -19,7 +20,7 @@
 La pantalla se organiza en tres zonas principales:
 
 1. **Cabecera superior compacta**
-   - **Título y versión (`BuTaVi v0.5.2`):** pulsa sobre la cabecera para **plegar o desplegar** el panel de planificación y ver más mapa.
+   - **Título y versión (`BuTaVi v0.5.3`):** pulsa sobre la cabecera para **plegar o desplegar** el panel de planificación y ver más mapa.
    - **Botón `Borrar` / `Salir`:** limpia la ruta o búsqueda actual cuando hay una sesión activa.
    - **Botón `Aa` (tamaño de texto e interfaz):** abre un panel rápido con **`A-` / `A` / `A+`** y selección directa **`Normal` (100%)**, **`Grande` (115%)** y **`XL` (130%)**. La preferencia se guarda automáticamente y no altera el mapa MapLibre GL.
    - **Botón `GPX`:** importa un archivo `.gpx` desde el dispositivo para cargar un trayecto propio.
@@ -136,7 +137,7 @@ Desde cualquier tarjeta seleccionada puedes abrir el destino en:
 
 Abre **`Vehículo y Corredor`** desde el botón con la capacidad del depósito (dentro de la categoría **Gasolina**) o desde la hoja de resultados:
 
-- **Combustible principal:** el modo **`Gasolina 95 (Auto E10/E5)`** selecciona automáticamente **SP95-E10 en Francia** y **Gasolina 95 E5 en España y Portugal**.
+- **Combustible principal:** el modo **`Gasolina 95 (Auto E10/E5)`** selecciona automáticamente **SP95-E10 en Francia** y **Gasolina 95 E5 en España, Portugal, Italia, Eslovenia y Croacia**.
 - **Depósito (litros)** y **Consumo (L/100 km):** usados para calcular la autonomía con depósito lleno y estimar el coste del desvío.
 - **Autonomía actual (km)** y **Reserva mínima (km):** determinan las ventanas sugeridas de repostaje en ruta.
 - **Valoración del tiempo en desvíos (`€/hora`):** déjalo en `0` si solo te interesa ahorrar dinero.
@@ -149,7 +150,7 @@ Abre **`Vehículo y Corredor`** desde el botón con la capacidad del depósito (
 
 ## 6. Funcionamiento sin conexión (Offline) y caché
 
-- **Instantánea local de carburantes:** la app incluye celdas GeoHash (`public/data/cells/*.json`) para consultar precios de ES, FR y PT incluso sin cobertura.
+- **Instantánea local de carburantes:** la app incluye celdas GeoHash (`public/data/cells/*.json`) para consultar precios de ES, FR, PT, IT, SI y HR incluso sin cobertura.
 - **Rutas guardadas:** accesibles desde el botón **`Guardadas`** en el planificador.
 - **Caché local (Dexie):** guarda resultados de hoteles y POIs diferenciando modo ruta vs. modo punto único y la distancia/radio elegidos, evitando colisiones y ahorrando peticiones repetidas.
 

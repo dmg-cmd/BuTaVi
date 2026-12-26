@@ -2,6 +2,20 @@
 
 Registro cronológico del proyecto **BuTaVi** (anteriormente *Nafta*) siguiendo el esquema de versionado decimal base-10 (`Mayor.Medio.Inferior`).
 
+## `[0.5.3]` - 2026-12-26
+
+### Agregado / Mejorado
+- **Nuevos conectores oficiales de carburantes Open Data (`etl/sync_snapshot.py`, `src/types/fuel.ts`, `public/data/`):**
+  - **Italia (`IT` — MIMIT *Osservaprezzi Carburanti*):** fusión de `anagrafica_impianti_attivi.csv` y `prezzo_alle_8.csv` (separador `|`), priorizando siempre precios de autoservicio (`isSelf=1`) sobre servido y marcando estaciones `Autostradale`.
+  - **Eslovenia (`SI` — `goriva.si`):** ingesta paginada REST/JSON con resolución de marcas (`/api/v1/franchise/`) y precios en euros.
+  - **Croacia (`HR` — MZOE `mzoe-gor.hr/data.gz`):** descompresión gzip, detección y corrección automática de coordenadas `lat`/`long` invertidas, filtrado de precios de cordura `[0.30, 5.00]` para excluir bombonas de gas y mapeo a `GASOLINE_95_E5`, `95_PREMIUM`, `98_E5`, `DIESEL_A`, `DIESEL_PREMIUM` y `LPG`.
+  - Regenerado el snapshot `public/data/` con **46.664 estaciones en 3.001 celdas GeoHash4** (`FR`: 9.652, `ES`: 11.363, `PT`: 2.909, `IT`: 21.316, `SI`: 545, `HR`: 879).
+- **Búsqueda de direcciones ampliada a toda Europa Occidental y Central (`src/services/geocoding/photonClient.ts`):**
+  - Ampliado `bbox` de Photon a `[-10.8, 35.0, 20.5, 55.5]` con respaldo automático sin `bbox` para islas (Canarias, Madeira, Azores).
+  - Ampliado `countrycodes` en Nominatim a 18 países: `fr,es,pt,it,si,hr,de,at,ch,be,nl,lu,gb,ie,ad,mc,sm,li`.
+- **Textos, documentación y versionado (`VehicleProfileSheet.tsx`, `vite.config.ts`, `README.md`, `docs/MANUAL_USUARIO.md`, `package.json`, `android/app/build.gradle`, `docs/HISTORIAL.md`):**
+  - Actualizada la cobertura documentada y sincronizada la versión decimal base-10 a **`0.5.3`** (`versionCode 54`).
+
 ## `[0.5.2]` - 2026-12-26
 
 ### Agregado / Mejorado

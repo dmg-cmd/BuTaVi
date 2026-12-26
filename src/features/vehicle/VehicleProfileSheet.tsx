@@ -56,7 +56,7 @@ export function VehicleProfileSheet() {
               ))}
             </select>
             <p className="text-[11px] text-slate-400 mt-1">
-              El modo Auto E10/E5 elige SP95-E10 en Francia y Gasolina 95 E5 en España/Portugal.
+              El modo Auto E10/E5 elige SP95-E10 en Francia y Gasolina 95 E5 en España, Portugal, Italia, Eslovenia y Croacia.
             </p>
           </div>
 

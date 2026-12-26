@@ -56,8 +56,8 @@ function isBlockedGpsLiteral(text: string): boolean {
 }
 
 /**
- * Autocompletado de direcciones usando Photon (Komoot) sesgado a Europa Occidental
- * (FR, ES, PT) con caché en IndexedDB y fallback a Nominatim.
+ * Autocompletado de direcciones usando Photon (Komoot) sesgado a Europa Occidental y
+ * Central (18 países) con respaldo sin bbox para islas, caché en IndexedDB y fallback a Nominatim.
  */
 export async function searchLocations(query: string): Promise<GeocodeResultItem[]> {
   const q = query.trim();
@@ -70,14 +70,27 @@ export async function searchLocations(query: string): Promise<GeocodeResultItem[
   }
 
   try {
-    // bbox restringe/prioriza Europa Occidental (Portugal, España, Francia)
-    const url = `https://photon.komoot.io/api/?q=${encodeURIComponent(q)}&limit=6&lat=43.5&lon=-1.5&bbox=-10.5,35.5,10.5,51.5`;
-    const res = await fetch(url);
+    // bbox cubre Europa Occidental y Central: PT, ES, AD, FR, MC, GB, IE, BE, NL, LU, DE, CH, LI, AT, IT, SM, SI, HR
+    const bboxUrl = `https://photon.komoot.io/api/?q=${encodeURIComponent(q)}&limit=6&lat=45.5&lon=5.0&bbox=-10.8,35.0,20.5,55.5`;
+    const res = await fetch(bboxUrl);
     if (!res.ok) throw new Error(`Photon HTTP ${res.status}`);
-    const data = (await res.json()) as { features?: PhotonFeature[] };
-    const results = (data.features ?? [])
+    let data = (await res.json()) as { features?: PhotonFeature[] };
+    let results = (data.features ?? [])
       .map(formatPhotonFeature)
       .filter((x): x is GeocodeResultItem => x !== null);
+
+    // Respaldo sin bbox para islas y territorios fuera del rectángulo (Canarias, Madeira, Azores)
+    if (results.length === 0) {
+      const globalRes = await fetch(
+        `https://photon.komoot.io/api/?q=${encodeURIComponent(q)}&limit=6`
+      );
+      if (globalRes.ok) {
+        data = (await globalRes.json()) as { features?: PhotonFeature[] };
+        results = (data.features ?? [])
+          .map(formatPhotonFeature)
+          .filter((x): x is GeocodeResultItem => x !== null);
+      }
+    }
 
     if (results.length > 0) {
       await db.geocode_cache.put({ query: normalized, results, cachedAt: Date.now() });
@@ -85,7 +98,7 @@ export async function searchLocations(query: string): Promise<GeocodeResultItem[
     return results;
   } catch {
     try {
-      const url = `https://nominatim.openstreetmap.org/search?format=json&limit=5&countrycodes=fr,es,pt,it,de,at&q=${encodeURIComponent(q)}`;
+      const url = `https://nominatim.openstreetmap.org/search?format=json&limit=5&countrycodes=fr,es,pt,it,si,hr,de,at,ch,be,nl,lu,gb,ie,ad,mc,sm,li&q=${encodeURIComponent(q)}`;
       const res = await fetch(url, { headers: { "Accept-Language": "es" } });
       if (!res.ok) return [];
       const rows = (await res.json()) as Array<{
