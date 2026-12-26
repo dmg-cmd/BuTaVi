@@ -2,6 +2,15 @@
 
 Registro cronológico del proyecto **BuTaVi** (anteriormente *Nafta*) siguiendo el esquema de versionado decimal base-10 (`Mayor.Medio.Inferior`).
 
+## `[0.5.1]` - 2026-12-26
+
+### Agregado
+- **Publicación automática en GitHub Releases (`.github/workflows/release.yml`):**
+  - Añadido workflow idempotente de GitHub Actions que se ejecuta en cada `push` a `main` (y bajo demanda mediante `workflow_dispatch`).
+  - Verifica si la Release `vX.Y.Z` correspondiente a `package.json` ya existe; si no existe, compila la web y el APK en Android (Node.js 20, Java 21, Android SDK), extrae las notas de cambio desde `docs/HISTORIAL.md` (con respaldo `--generate-notes`) y publica el GitHub Release adjuntando `BuTaVi-vX.Y.Z.apk`.
+- **Versionado (`package.json`, `android/app/build.gradle`, `README.md`, `docs/HISTORIAL.md`):**
+  - Actualizada la versión en esquema decimal base-10 de `0.5.0` a `0.5.1` (`versionCode 52`).
+
 ## `[0.5.0]` - 2026-12-26
 
 ### Agregado / Actualizado

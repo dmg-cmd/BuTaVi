@@ -1,6 +1,6 @@
 {
   "name": "nafta",
-  "version": "0.5.0",
+  "version": "0.5.1",
   "private": true,
   "type": "module",
   "description": "PWA mobile-first para búsqueda de carburante más barato en ruta por Europa (FR, ES, PT).",

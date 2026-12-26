@@ -1,0 +1,144 @@
+name: Publicar GitHub Release
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: Compilar APK y publicar Release
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Descargar código fuente
+        uses: actions/checkout@v4
+
+      - name: Leer versión y verificar Release existente
+        id: meta
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          TAG="v${VERSION}"
+          echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+            if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+              echo "should_publish=true" >> "$GITHUB_OUTPUT"
+            else
+              echo "should_publish=false" >> "$GITHUB_OUTPUT"
+              echo "La Release ${TAG} ya existe; se omite para evitar duplicados."
+            fi
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+            echo "should_publish=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Configurar Node.js 20
+        if: steps.meta.outputs.should_publish == 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+
+      - name: Configurar Java 21
+        if: steps.meta.outputs.should_publish == 'true'
+        uses: actions/setup-java@v4
+        with:
+          distribution: "temurin"
+          java-version: "21"
+
+      - name: Configurar Android SDK
+        if: steps.meta.outputs.should_publish == 'true'
+        uses: android-actions/setup-android@v3
+
+      - name: Instalar dependencias
+        if: steps.meta.outputs.should_publish == 'true'
+        run: npm ci
+
+      - name: Compilar web y sincronizar Capacitor Android
+        if: steps.meta.outputs.should_publish == 'true'
+        run: npm run cap:sync
+
+      - name: Compilar APK Debug
+        if: steps.meta.outputs.should_publish == 'true'
+        env:
+          TAG: ${{ steps.meta.outputs.tag }}
+        run: |
+          cd android
+          sed -i 's/\r$//' gradlew
+          chmod +x gradlew
+          ./gradlew assembleDebug
+          cp app/build/outputs/apk/debug/app-debug.apk "../BuTaVi-${TAG}.apk"
+
+      - name: Extraer notas de cambio desde docs/HISTORIAL.md
+        if: steps.meta.outputs.should_publish == 'true'
+        env:
+          VERSION: ${{ steps.meta.outputs.version }}
+        run: |
+          python3 - <<'PY'
+          import os, re
+          from pathlib import Path
+
+          version = os.environ["VERSION"]
+          hist_path = Path("docs/HISTORIAL.md")
+          out_path = Path("release_notes.md")
+          notes = ""
+
+          if hist_path.exists():
+              text = hist_path.read_text(encoding="utf-8")
+              pattern = re.compile(
+                  rf"^##\s+`?\[{re.escape(version)}\]`?.*$",
+                  re.MULTILINE,
+              )
+              match = pattern.search(text)
+              if match:
+                  start = match.end()
+                  next_heading = re.search(r"^##\s+", text[start:], re.MULTILINE)
+                  end = start + next_heading.start() if next_heading else len(text)
+                  notes = text[start:end].strip()
+
+          out_path.write_text(notes, encoding="utf-8")
+          print(f"Notas extraídas: {len(notes)} caracteres")
+          PY
+
+      - name: Publicar o actualizar GitHub Release
+        if: steps.meta.outputs.should_publish == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ steps.meta.outputs.tag }}
+          EXISTS: ${{ steps.meta.outputs.exists }}
+          SHA: ${{ github.sha }}
+        run: |
+          APK="BuTaVi-${TAG}.apk"
+          if [ "$EXISTS" = "true" ]; then
+            gh release upload "$TAG" "$APK" --clobber
+            if [ -s release_notes.md ]; then
+              gh release edit "$TAG" --title "BuTaVi ${TAG}" --notes-file release_notes.md
+            else
+              gh release edit "$TAG" --title "BuTaVi ${TAG}"
+            fi
+          else
+            if [ -s release_notes.md ]; then
+              gh release create "$TAG" "$APK" \
+                --target "$SHA" \
+                --title "BuTaVi ${TAG}" \
+                --notes-file release_notes.md
+            else
+              gh release create "$TAG" "$APK" \
+                --target "$SHA" \
+                --title "BuTaVi ${TAG}" \
+                --generate-notes
+            fi
+          fi

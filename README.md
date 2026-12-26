@@ -1,6 +1,6 @@
 # BuTaVi (*Buscador Táctico para Viaje*)
 
-**Versión:** `0.5.0`
+**Versión:** `0.5.1`
 
 Aplicación multi-país de comparación de precios de carburantes en Europa (ES, FR, PT), optimizada sobre fuentes oficiales de datos abiertos (Open Data), con paradas de comida/descanso y hoteles en ruta.
 
@@ -14,7 +14,7 @@ Aplicación multi-país de comparación de precios de carburantes en Europa (ES,
 
 ---
 
-## Puesta en Marcha Rápida (v0.5.0)
+## Puesta en Marcha Rápida (v0.5.1)
 
 ### 1. Actualizar datos oficiales en vivo (FR, ES, PT)
 Requiere Python 3.12+ con `requests`:
@@ -53,7 +53,7 @@ Esto genera la carpeta lista para publicar `dist/` (incluye `dist/sw.js`, `dist/
   - **Vercel:** `npx vercel --prod` (con Output Directory `dist`)
 
 ### 4. Compilación e Instalación de la APK Android (Capacitor)
-La versión `0.5.0` integra el nuevo **icono oficial de BuTaVi** (pin-brújula con carretera y gota dorada) en Android (Adaptive Icon + legacy + round) y PWA (`icon-192.png`, `icon-512.png` e `icon-maskable-512.png`). Todo ello se suma al ajuste persistente de **tamaño de texto / zoom de interfaz** de `v0.4.10` (**`Normal` 100% / `Grande` 115% / `XL` 130%**, botón discreto **`Aa`** con controles **`A-` / `A` / `A+`** en la cabecera y selector en el panel de ajustes, sin alterar el tamaño compacto por defecto ni afectar a MapLibre GL), al aviso explícito de respaldo OSRM (`v0.4.9`), la exclusividad de capas en el mapa (`v0.4.7`–`v0.4.8`), la corrección del crash de React #310 con `AppErrorBoundary` (`v0.4.6`), los **filtros locales para Atracciones** (`v0.4.4`), **Atracciones para visitar** (`v0.4.3`), la **búsqueda explícita bajo demanda** (`v0.4.2`), la **Fase 2 (`v0.4.1`)** (resiliencia Overpass, fallo parcial visible, caché Dexie v2 y pestaña *Todos* coherente), la **Fase 1 (`v0.4.0`)** (`nwr` + `out tags center;`, margen dinámico por latitud, chunking 110 km, `openingHoursEval.ts` y visibilidad de Waze en Android 11+), **envío directo a Google Maps en Android** (`v0.3.9`), **selección directa de Partida (A) y Llegada (B)** en mapa, **BuTaVi (*Buscador Táctico para Viaje*)**, **capa offline de Comida, paradas, atracciones y Hoteles**, **Hoja de ruta**, seguimiento GPS continuo, modo offline **"Cerca de mí"**, **restauración automática offline**, Safe Area Android 15/16 y **exclusión real de peajes vía Valhalla + fallback OSRM**:
+La versión `0.5.1` incorpora el workflow automático de GitHub Actions (`.github/workflows/release.yml`) para publicar **GitHub Releases** con el APK compilado (`BuTaVi-vX.Y.Z.apk`) y las notas de `docs/HISTORIAL.md` en cada nueva versión subida a `main`. Todo ello se suma al nuevo **icono oficial de BuTaVi** de `v0.5.0` (pin-brújula con carretera y gota dorada) en Android (Adaptive Icon + legacy + round) y PWA (`icon-192.png`, `icon-512.png` e `icon-maskable-512.png`), al ajuste persistente de **tamaño de texto / zoom de interfaz** de `v0.4.10` (**`Normal` 100% / `Grande` 115% / `XL` 130%**, botón discreto **`Aa`** con controles **`A-` / `A` / `A+`** en la cabecera y selector en el panel de ajustes, sin alterar el tamaño compacto por defecto ni afectar a MapLibre GL), al aviso explícito de respaldo OSRM (`v0.4.9`), la exclusividad de capas en el mapa (`v0.4.7`–`v0.4.8`), la corrección del crash de React #310 con `AppErrorBoundary` (`v0.4.6`), los **filtros locales para Atracciones** (`v0.4.4`), **Atracciones para visitar** (`v0.4.3`), la **búsqueda explícita bajo demanda** (`v0.4.2`), la **Fase 2 (`v0.4.1`)** (resiliencia Overpass, fallo parcial visible, caché Dexie v2 y pestaña *Todos* coherente), la **Fase 1 (`v0.4.0`)** (`nwr` + `out tags center;`, margen dinámico por latitud, chunking 110 km, `openingHoursEval.ts` y visibilidad de Waze en Android 11+), **envío directo a Google Maps en Android** (`v0.3.9`), **selección directa de Partida (A) y Llegada (B)** en mapa, **BuTaVi (*Buscador Táctico para Viaje*)**, **capa offline de Comida, paradas, atracciones y Hoteles**, **Hoja de ruta**, seguimiento GPS continuo, modo offline **"Cerca de mí"**, **restauración automática offline**, Safe Area Android 15/16 y **exclusión real de peajes vía Valhalla + fallback OSRM**:
 
 ```bash
 # 1. Compilar la PWA con rutas relativas (base: "./") y sincronizar con Android
@@ -66,6 +66,6 @@ cd android
 
 Para instalar y lanzar la APK directamente en un teléfono Android conectado con depuración USB activa:
 ```bash
-adb install -r BuTaVi-v0.5.0.apk
+adb install -r BuTaVi-v0.5.1.apk
 adb shell monkey -p com.delm.nafta -c android.intent.category.LAUNCHER 1
 ```
