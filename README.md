@@ -1,71 +1,105 @@
 # BuTaVi (*Buscador Táctico para Viaje*)
 
-**Versión:** `0.5.1`
+**Versión:** `0.5.2`
 
-Aplicación multi-país de comparación de precios de carburantes en Europa (ES, FR, PT), optimizada sobre fuentes oficiales de datos abiertos (Open Data), con paradas de comida/descanso y hoteles en ruta.
+Aplicación móvil (**Android** y **PWA**) de planificación de viajes por carretera en Europa que compara precios oficiales de carburantes (**España, Francia y Portugal**) y localiza **hoteles, atracciones, comida y paradas de descanso** a lo largo de tu ruta o alrededor de un punto, con soporte offline parcial.
 
-## Documentación Técnica
+## Características principales
+
+- **Comparativa oficial de carburantes (ES, FR, PT):** instantánea *Open Data* particionada por GeoHash con modo automático **Gasolina 95 (Auto E10/E5)**, semáforo de precios, cálculo de desvío y ventanas de repostaje según tu vehículo.
+- **5 categorías en flujo lineal sin auto-disparos:** `Gasolina`, `Hoteles`, `Atracciones`, `Comida` y `Paradas`, con distancia/radio configurable (`2` a `30 km`) y exclusividad de capas en el mapa.
+- **Modo Ruta (`A → B`) y Modo Punto Único:** autocompletado Photon, selección directa en mapa (**`📍 Mapa`** y pulsación larga), importación **`.gpx`**, rutas guardadas offline y preferencias reales con **Valhalla + respaldo OSRM** (`Más rápida`, `Más corta`, `Sin peaje`, `Sin ferry`, `Sin autopistas`).
+- **Navegación directa y accesibilidad:** apertura nativa de **Google Maps** y **Waze** en Android, hoja de ruta con datos GPS y ajuste persistente de tamaño de texto (**`Aa`**: `100%` / `115%` / `130%`).
+
+---
+
+## Documentación
 
 | Documento | Descripción | Enlace |
 | :--- | :--- | :--- |
-| **Investigación de Arquitectura y APIs** | Análisis de la arquitectura de referencia (*Carburante más barato* / INSADCO GmbH), especificación verificada de APIs oficiales (ES, FR, PT, IT, DE, AT) y propuesta de arquitectura base. | [investigacion_carburantes_apis.md](docs/investigacion_carburantes_apis.md) |
-| **Diseño Funcional y Arquitectura en Ruta** | Especificación UX mobile-first (`A → B`, waypoints y `.gpx`), algoritmos geoespaciales H3 + RBush/Turf.js, cálculo de desvío y coste neto, stack PWA/ETL y contratos JSON. | [diseno_arquitectura_ruta.md](docs/diseno_arquitectura_ruta.md) |
+| **Manual de Usuario** | Guía completa de uso: búsqueda en 3 bloques, mapa, modo ruta/punto único, perfil de vehículo, navegación, tamaño de texto, modo offline y solución de problemas. | [MANUAL_USUARIO.md](docs/MANUAL_USUARIO.md) |
+| **Investigación de Arquitectura y APIs** | Análisis de referencia, especificación de APIs oficiales (ES, FR, PT, IT, DE, AT) y propuesta de arquitectura base. | [investigacion_carburantes_apis.md](docs/investigacion_carburantes_apis.md) |
+| **Diseño Funcional y Arquitectura en Ruta** | Especificación UX mobile-first, algoritmos geoespaciales, cálculo de desvío y coste neto, stack PWA/ETL y contratos JSON. | [diseno_arquitectura_ruta.md](docs/diseno_arquitectura_ruta.md) |
 | **Historial de Cambios** | Registro cronológico de versiones y entregas del proyecto. | [HISTORIAL.md](docs/HISTORIAL.md) |
 
 ---
 
-## Puesta en Marcha Rápida (v0.5.1)
+## Cómo instalar BuTaVi
 
-### 1. Actualizar datos oficiales en vivo (FR, ES, PT)
-Requiere Python 3.12+ con `requests`:
+### Opción 1 — Android (APK desde GitHub Releases — recomendado)
+
+1. Abre la última versión publicada en **[GitHub Releases](https://github.com/dmg-cmd/BuTaVi/releases/latest)**.
+2. Descarga el archivo **`BuTaVi-vX.Y.Z.apk`** en tu teléfono Android.
+3. Abre el APK descargado; si Android lo solicita, autoriza *"Instalar aplicaciones de orígenes desconocidos"* para tu navegador o gestor de archivos.
+4. Confirma la instalación y abre **BuTaVi**.
+
+### Opción 2 — Android desde PC por USB (`adb`)
+
+Con *Depuración por USB* activada en el teléfono y el APK descargado o compilado en tu equipo:
+
 ```bash
-python etl/sync_snapshot.py
+adb install -r BuTaVi-v0.5.2.apk
+adb shell monkey -p com.delm.nafta -c android.intent.category.LAUNCHER 1
 ```
-Genera `public/data/manifest.json` y `public/data/cells/*.json` particionados en GeoHash precisión 4.
 
-### 2. Probar hoy en el móvil por Wi-Fi (Red Local)
+### Opción 3 — Aplicación Web / PWA (móvil o escritorio)
+
+Requiere Node.js 20+:
+
 ```bash
 npm install
 npm run dev -- --host
 ```
-1. Vite imprimirá la URL de red local (ej. `http://192.168.1.XX:5173`).
-2. Abre esa URL desde el navegador de tu teléfono conectado al mismo Wi-Fi.
-3. Puedes probar rutas escribiendo ciudades (Photon) o pulsando los botones rápidos (**Burdeos → Irún → Madrid**, **Madrid → Lisboa**) o importando un `.gpx`.
+
+1. Abre la URL de red local que muestra Vite (ej. `http://192.168.1.XX:5173`).
+2. Para habilitar **GPS** e instalación como **PWA** en pantalla de inicio desde Chrome/Safari, usa **HTTPS**:
+   - **Túnel HTTPS instantáneo:**
+     ```bash
+     npx cloudflared tunnel --url http://localhost:5173
+     ```
+     *(O con `npm run preview -- --host` apuntando al puerto `4173`.)*
+   - **Hosting estático gratuito (`dist/` tras `npm run build`):**
+     - **Cloudflare Pages:** `npx wrangler pages deploy dist --project-name nafta`
+     - **Netlify:** `npx netlify-cli deploy --prod --dir=dist`
+     - **Vercel:** `npx vercel --prod` (Output Directory: `dist`)
 
 > [!NOTE]
-> **Requisito de HTTPS para GPS e instalación PWA:** Por seguridad del navegador (Android/iOS), `navigator.geolocation` (botón **GPS**) y el *Service Worker* instalable de PWA solo se habilitan en `localhost` o bajo **HTTPS** (no en `http://192.168.x.x`).
+> Por seguridad del navegador (Android/iOS), la geolocalización (`GPS`) y el *Service Worker* instalable de la PWA solo funcionan en `localhost` o bajo **HTTPS**.
 
-### 3. Desplegar en HTTPS para probar mañana en carretera
-Compila los archivos estáticos de producción:
-```bash
-npm run build
-```
-Esto genera la carpeta lista para publicar `dist/` (incluye `dist/sw.js`, `dist/manifest.webmanifest` y `dist/data/`). Opciones inmediatas con HTTPS gratuito:
+### Opción 4 — Compilar desde el código fuente
 
-- **Opción A — Túnel HTTPS instantáneo desde tu PC (sin subir nada):**
-  ```bash
-  npx cloudflared tunnel --url http://localhost:5173
-  ```
-  *(O usando `npm run preview -- --host` en el puerto `4173`).* Te entrega una URL `https://*.trycloudflare.com` válida al instante en el teléfono con GPS y PWA activos.
-- **Opción B — Hosting estático gratuito (`dist/`):**
-  - **Cloudflare Pages:** `npx wrangler pages deploy dist --project-name nafta`
-  - **Netlify:** `npx netlify-cli deploy --prod --dir=dist`
-  - **Vercel:** `npx vercel --prod` (con Output Directory `dist`)
-
-### 4. Compilación e Instalación de la APK Android (Capacitor)
-La versión `0.5.1` incorpora el workflow automático de GitHub Actions (`.github/workflows/release.yml`) para publicar **GitHub Releases** con el APK compilado (`BuTaVi-vX.Y.Z.apk`) y las notas de `docs/HISTORIAL.md` en cada nueva versión subida a `main`. Todo ello se suma al nuevo **icono oficial de BuTaVi** de `v0.5.0` (pin-brújula con carretera y gota dorada) en Android (Adaptive Icon + legacy + round) y PWA (`icon-192.png`, `icon-512.png` e `icon-maskable-512.png`), al ajuste persistente de **tamaño de texto / zoom de interfaz** de `v0.4.10` (**`Normal` 100% / `Grande` 115% / `XL` 130%**, botón discreto **`Aa`** con controles **`A-` / `A` / `A+`** en la cabecera y selector en el panel de ajustes, sin alterar el tamaño compacto por defecto ni afectar a MapLibre GL), al aviso explícito de respaldo OSRM (`v0.4.9`), la exclusividad de capas en el mapa (`v0.4.7`–`v0.4.8`), la corrección del crash de React #310 con `AppErrorBoundary` (`v0.4.6`), los **filtros locales para Atracciones** (`v0.4.4`), **Atracciones para visitar** (`v0.4.3`), la **búsqueda explícita bajo demanda** (`v0.4.2`), la **Fase 2 (`v0.4.1`)** (resiliencia Overpass, fallo parcial visible, caché Dexie v2 y pestaña *Todos* coherente), la **Fase 1 (`v0.4.0`)** (`nwr` + `out tags center;`, margen dinámico por latitud, chunking 110 km, `openingHoursEval.ts` y visibilidad de Waze en Android 11+), **envío directo a Google Maps en Android** (`v0.3.9`), **selección directa de Partida (A) y Llegada (B)** en mapa, **BuTaVi (*Buscador Táctico para Viaje*)**, **capa offline de Comida, paradas, atracciones y Hoteles**, **Hoja de ruta**, seguimiento GPS continuo, modo offline **"Cerca de mí"**, **restauración automática offline**, Safe Area Android 15/16 y **exclusión real de peajes vía Valhalla + fallback OSRM**:
+**Requisitos:**
+- **Node.js 20+** y `npm`
+- **JDK 21** y **Android SDK** (para compilar el APK Android)
+- **Python 3.12+** con `requests` *(opcional, solo para actualizar la instantánea oficial de carburantes)*
 
 ```bash
-# 1. Compilar la PWA con rutas relativas (base: "./") y sincronizar con Android
+# 1. Clonar el repositorio e instalar dependencias
+git clone https://github.com/dmg-cmd/BuTaVi.git
+cd BuTaVi
+npm install
+
+# 2. (Opcional) Actualizar datos oficiales de carburantes (ES, FR, PT)
+python etl/sync_snapshot.py
+
+# 3. Compilar la web y sincronizar con Capacitor Android
 npm run cap:sync
 
-# 2. Compilar APK Debug con Gradle (requiere JDK 17/21 y Android SDK)
+# 4. Compilar el APK Debug
 cd android
-./gradlew.bat assembleDebug
+./gradlew assembleDebug        # Linux / macOS
+# .\gradlew.bat assembleDebug  # Windows (PowerShell, con JAVA_HOME en JDK 21)
 ```
 
-Para instalar y lanzar la APK directamente en un teléfono Android conectado con depuración USB activa:
-```bash
-adb install -r BuTaVi-v0.5.1.apk
-adb shell monkey -p com.delm.nafta -c android.intent.category.LAUNCHER 1
-```
+El APK generado se guarda en `android/app/build/outputs/apk/debug/app-debug.apk`.
+
+---
+
+## Publicación automática en GitHub Releases
+
+El repositorio incluye el workflow de GitHub Actions [`.github/workflows/release.yml`](.github/workflows/release.yml). Cada vez que se sube una nueva versión a `main` (o se ejecuta manualmente vía `workflow_dispatch`), el workflow:
+
+1. Lee la versión de `package.json` y comprueba si ya existe el Release `vX.Y.Z` (sin duplicar).
+2. Compila la app web y el APK Android (`BuTaVi-vX.Y.Z.apk`) con Node.js 20, Java 21 y Android SDK.
+3. Extrae las notas de cambio desde [`docs/HISTORIAL.md`](docs/HISTORIAL.md) (con respaldo de notas automáticas de GitHub).
+4. Crea y publica el **GitHub Release** con el APK adjunto.

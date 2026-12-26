@@ -2,6 +2,16 @@
 
 Registro cronológico del proyecto **BuTaVi** (anteriormente *Nafta*) siguiendo el esquema de versionado decimal base-10 (`Mayor.Medio.Inferior`).
 
+## `[0.5.2]` - 2026-12-26
+
+### Agregado / Mejorado
+- **Manual de usuario (`docs/MANUAL_USUARIO.md`):**
+  - Creada la guía completa de uso en español neutro fiel a la interfaz vigente: anatomía de la pantalla, flujo lineal de búsqueda en 3 bloques, modo ruta y modo punto único, preferencias reales de ruta (Valhalla + aviso de respaldo OSRM), exclusividad de capas, navegación directa a Google Maps y Waze, perfil del vehículo, tamaño de texto (`Aa`), funcionamiento offline y solución de problemas.
+- **Portada e instalación (`README.md`):**
+  - Renovado `README.md` con resumen de funcionalidades, enlace destacado al manual de usuario y guía paso a paso de instalación en Android (GitHub Releases y `adb`), PWA (red local, túnel HTTPS y hosting estático), compilación desde fuente y explicación del workflow automático de Releases.
+- **Versionado (`package.json`, `android/app/build.gradle`, `README.md`, `docs/HISTORIAL.md`):**
+  - Actualizada la versión en esquema decimal base-10 de `0.5.1` a `0.5.2` (`versionCode 53`).
+
 ## `[0.5.1]` - 2026-12-26
 
 ### Agregado
