@@ -114,6 +114,7 @@ const DEFAULT_POI_FILTERS: PoiFilters = {
 const DEFAULT_HOTEL_FILTERS: HotelFilters = {
   query: "",
   minStars: 0,
+  category: null,
   onlyParking: false,
   onlyWifi: false,
   brand: null,
@@ -1922,9 +1923,16 @@ export const useNaftaStore = create<NaftaState>((set, get) => ({
   },
 
   setHotelFilters: (patch) =>
-    set((s) => ({
-      hotelFilters: { ...s.hotelFilters, ...patch },
-    })),
+    set((s) => {
+      const next: HotelFilters = { ...s.hotelFilters, ...patch };
+      // Coordinar filtro exacto por categoría de color con el filtro de estrellas mínimas
+      if (patch.category !== undefined && patch.category !== null && patch.minStars === undefined) {
+        next.minStars = 0;
+      } else if (patch.minStars !== undefined && patch.minStars > 0 && patch.category === undefined) {
+        next.category = null;
+      }
+      return { hotelFilters: next };
+    }),
 
   resetHotelFilters: () => set({ hotelFilters: DEFAULT_HOTEL_FILTERS }),
 

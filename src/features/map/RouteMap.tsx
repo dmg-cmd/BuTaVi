@@ -1,11 +1,17 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import maplibregl, { type GeoJSONSource, type StyleSpecification } from "maplibre-gl";
 import { useNaftaStore } from "../../app/store";
 import { getSingleGpsPosition } from "../../services/gps/gpsTracker";
-import type { HotelFilters, HotelPlace } from "../../types/hotel";
+import type { HotelColorCategory, HotelFilters, HotelPlace } from "../../types/hotel";
 import type { PoiCategory, PoiFilters, RoutePoiPlace } from "../../types/poi";
 import type { ComputedRoute, RouteStationResult, SortMode, UserLocation } from "../../types/route";
-import { filterAndSortHotels } from "../../utils/hotelHelpers";
+import {
+  filterAndSortHotels,
+  getHotelColorCategory,
+  getHotelTypeLabel,
+  getHotelVisualStyle,
+  HOTEL_COLOR_LEGEND,
+} from "../../utils/hotelHelpers";
 import { buildAccuracyCirclePolygon, filterRoutePois } from "../../utils/userDistance";
 
 const OPENFREEMAP_STYLE = "https://tiles.openfreemap.org/styles/liberty";
@@ -166,19 +172,31 @@ function buildHotelsGeoJson(
   if (visibleHotels.length === 0) return EMPTY_FC;
   return {
     type: "FeatureCollection" as const,
-    features: visibleHotels.map((h) => ({
-      type: "Feature" as const,
-      properties: {
-        featureKind: "hotel",
-        id: h.id,
-        label: `🏨 ${h.name}${h.stars ? ` ${h.stars}★` : ""}`,
-        selected: h.id === selectedId,
-      },
-      geometry: {
-        type: "Point" as const,
-        coordinates: [h.lon, h.lat] as [number, number],
-      },
-    })),
+    features: visibleHotels.map((h) => {
+      const visual = getHotelVisualStyle(h);
+      const suffix = h.stars
+        ? ` ${h.stars}★`
+        : h.tourismType !== "hotel"
+        ? ` (${getHotelTypeLabel(h.tourismType)})`
+        : "";
+      return {
+        type: "Feature" as const,
+        properties: {
+          featureKind: "hotel",
+          id: h.id,
+          label: `🏨 ${h.name}${suffix}`,
+          color: visual.color,
+          strokeColor: visual.strokeColor,
+          labelColor: visual.labelColor,
+          hasStars: Boolean(h.stars),
+          selected: h.id === selectedId,
+        },
+        geometry: {
+          type: "Point" as const,
+          coordinates: [h.lon, h.lat] as [number, number],
+        },
+      };
+    }),
   };
 }
 
@@ -246,6 +264,7 @@ export function RouteMap() {
     x: number;
     y: number;
   } | null>(null);
+  const [hotelLegendOpen, setHotelLegendOpen] = useState(true);
 
   const route = useNaftaStore((s) => s.route);
   const windows = useNaftaStore((s) => s.windows);
@@ -271,6 +290,7 @@ export function RouteMap() {
   const hotelFilters = useNaftaStore((s) => s.hotelFilters);
   const showHotelsLayer = useNaftaStore((s) => s.showHotelsLayer);
   const selectedHotelId = useNaftaStore((s) => s.selectedHotelId);
+  const plannerExpanded = useNaftaStore((s) => s.plannerExpanded);
   const sheetMode = useNaftaStore((s) => s.sheetMode);
   const sortMode = useNaftaStore((s) => s.sortMode);
   const routePois = useNaftaStore((s) => s.routePois);
@@ -281,6 +301,20 @@ export function RouteMap() {
   const selectStationFromMap = useNaftaStore((s) => s.selectStationFromMap);
   const selectPoiFromMap = useNaftaStore((s) => s.selectPoiFromMap);
   const selectHotelFromMap = useNaftaStore((s) => s.selectHotelFromMap);
+  const setHotelFilters = useNaftaStore((s) => s.setHotelFilters);
+
+  // Elementos visibles en la leyenda flotante de colores de hoteles (solo categorías con resultados o seleccionada)
+  const hotelLegendItems = useMemo(() => {
+    const counts: Partial<Record<HotelColorCategory, number>> = {};
+    for (const h of hotels) {
+      const cat = getHotelColorCategory(h);
+      counts[cat] = (counts[cat] ?? 0) + 1;
+    }
+    return HOTEL_COLOR_LEGEND.map((style) => ({
+      ...style,
+      count: counts[style.category] ?? 0,
+    })).filter((item) => item.count > 0 || hotelFilters.category === item.category);
+  }, [hotels, hotelFilters.category]);
   const setIsFollowingUser = useNaftaStore((s) => s.setIsFollowingUser);
   const setMapPickMode = useNaftaStore((s) => s.setMapPickMode);
   const setWaypointFromMap = useNaftaStore((s) => s.setWaypointFromMap);
@@ -519,26 +553,23 @@ export function RouteMap() {
             "circle-radius": [
               "case",
               ["==", ["get", "selected"], true],
-              12,
-              8,
+              12.5,
+              ["==", ["get", "hasStars"], true],
+              8.5,
+              7.5,
             ],
-            "circle-color": [
-              "case",
-              ["==", ["get", "selected"], true],
-              "#7c3aed",
-              "#a855f7",
-            ],
+            "circle-color": ["get", "color"],
             "circle-stroke-width": [
               "case",
               ["==", ["get", "selected"], true],
               3,
-              1.8,
+              2,
             ],
             "circle-stroke-color": [
               "case",
               ["==", ["get", "selected"], true],
               "#ffffff",
-              "#2e1065",
+              ["get", "strokeColor"],
             ],
           },
         });
@@ -554,9 +585,9 @@ export function RouteMap() {
             "text-allow-overlap": false,
           },
           paint: {
-            "text-color": "#e9d5ff",
+            "text-color": ["get", "labelColor"],
             "text-halo-color": "#020617",
-            "text-halo-width": 1.6,
+            "text-halo-width": 1.8,
           },
         });
 
@@ -1371,6 +1402,88 @@ export function RouteMap() {
   return (
     <>
       <div ref={containerRef} className="absolute inset-0 w-full h-full" />
+
+      {/* Leyenda flotante interactiva de colores de hoteles en el mapa */}
+      {activeMapTab === "hotels" &&
+        hotels.length > 0 &&
+        showHotelsLayer &&
+        !plannerExpanded &&
+        sheetMode !== "expanded" &&
+        hotelLegendItems.length > 0 && (
+          <div className="fixed right-2.5 top-[max(calc(env(safe-area-inset-top)+82px),98px)] z-20 max-w-[195px]">
+            {hotelLegendOpen ? (
+              <div className="bg-slate-950/90 backdrop-blur-md border border-slate-700/90 rounded-xl p-2 shadow-2xl space-y-1.5">
+                <div className="flex items-center justify-between gap-2 px-0.5">
+                  <span className="text-[10px] font-bold uppercase tracking-wide text-slate-200 leading-tight">
+                    Colores de hoteles
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setHotelLegendOpen(false)}
+                    aria-label="Ocultar leyenda de colores"
+                    title="Ocultar leyenda"
+                    className="text-slate-400 hover:text-white text-xs leading-none px-1"
+                  >
+                    ×
+                  </button>
+                </div>
+                <div className="space-y-1">
+                  {hotelLegendItems.map((item) => {
+                    const active = hotelFilters.category === item.category;
+                    return (
+                      <button
+                        key={item.category}
+                        type="button"
+                        onClick={() =>
+                          setHotelFilters({ category: active ? null : item.category })
+                        }
+                        aria-pressed={active}
+                        className={`w-full flex items-center justify-between gap-2 px-1.5 py-1 rounded-lg border text-left transition-colors ${
+                          active
+                            ? item.activePillClass
+                            : "border-transparent hover:bg-slate-800/80 text-slate-200"
+                        }`}
+                      >
+                        <span className="flex items-center gap-1.5 min-w-0">
+                          <span
+                            aria-hidden="true"
+                            className="w-2.5 h-2.5 rounded-full shrink-0 border border-white/30"
+                            style={{ backgroundColor: item.color }}
+                          />
+                          <span className="text-[10px] leading-tight break-words">
+                            {item.label}
+                          </span>
+                        </span>
+                        <span className="text-[10px] font-mono text-slate-300 shrink-0">
+                          {item.count}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+                {hotelFilters.category !== null && (
+                  <button
+                    type="button"
+                    onClick={() => setHotelFilters({ category: null })}
+                    className="w-full py-1 px-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[10px] font-semibold text-slate-100 text-center"
+                  >
+                    Mostrar todos
+                  </button>
+                )}
+              </div>
+            ) : (
+              <button
+                type="button"
+                onClick={() => setHotelLegendOpen(true)}
+                aria-label="Mostrar leyenda de colores de hoteles"
+                className="px-2.5 py-1.5 rounded-xl bg-slate-950/90 hover:bg-slate-900 backdrop-blur-md border border-slate-700/90 text-[11px] font-semibold text-slate-100 shadow-2xl flex items-center gap-1"
+              >
+                <span aria-hidden="true">🎨</span>
+                <span>Colores</span>
+              </button>
+            )}
+          </div>
+        )}
 
       {/* Banner flotante cuando está activo el modo de selección en el mapa */}
       {mapPickMode && (

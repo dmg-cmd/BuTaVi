@@ -2,6 +2,17 @@
 
 Registro cronológico del proyecto **BuTaVi** (anteriormente *Nafta*) siguiendo el esquema de versionado decimal base-10 (`Mayor.Medio.Inferior`).
 
+## `[0.5.5]` - 2026-12-31
+
+### Agregado / Mejorado
+- **Codificación por colores y leyenda interactiva de hoteles por estrellas y tipo (`src/types/hotel.ts`, `src/utils/hotelHelpers.ts`, `src/app/store.ts`, `src/features/map/RouteMap.tsx`, `src/features/stations/HotelCard.tsx`, `src/features/stations/RouteTimelineSheet.tsx`, `src/features/route/RoutePlannerBar.tsx`):**
+  - Centralizada la paleta y etiquetas visuales en `HOTEL_VISUAL_STYLES` y `HOTEL_COLOR_LEGEND`: `5★ Lujo` (dorado), `4★ Superior` (morado), `3★ Estándar` (azul), `2★ Básico` (verde esmeralda), `1★ Económico` (naranja), `Hotel (sin ★)` (gris pizarra), `Hostal / Motel` (rosa) y `Casa / Apartamento` (turquesa).
+  - Añadido el filtro local `category: HotelColorCategory | null` en `HotelFilters`, coordinado en `store.ts` con `minStars` sin disparar peticiones de red ni alterar la caché Dexie v2.
+  - Los marcadores y etiquetas de la capa `hotels-src` en MapLibre GL usan el color de cada categoría (manteniéndolo al seleccionar un hotel con mayor radio y borde blanco), acompañados de una leyenda flotante plegable e interactiva en el mapa.
+  - Actualizadas las tarjetas `HotelCard` (franja lateral, punto e insignia coloreados), el banner de hotel seleccionado y la leyenda interactiva con contadores en `RouteTimelineSheet`, más una referencia compacta de colores en `RoutePlannerBar`.
+- **Versionado y documentación (`package.json`, `android/app/build.gradle`, `README.md`, `docs/MANUAL_USUARIO.md`, `docs/HISTORIAL.md`):**
+  - Sincronizada la versión decimal base-10 a **`0.5.5`** (`versionCode 56`).
+
 ## `[0.5.4]` - 2026-12-27
 
 ### Corregido

@@ -35,6 +35,7 @@ import {
   type SearchDistanceKm,
 } from "../../types/search";
 import { formatKm } from "../../utils/formatters";
+import { HOTEL_COLOR_LEGEND } from "../../utils/hotelHelpers";
 import {
   TEXT_SCALE_FONT_SIZES,
   TEXT_SCALE_LABELS,
@@ -637,23 +638,44 @@ export function RoutePlannerBar() {
               )}
 
               {selectedCategory === "hotels" && (
-                <div className="flex flex-wrap items-center justify-between gap-2 bg-slate-950/70 border border-purple-400/30 rounded-xl px-2.5 py-2 text-[11px]">
-                  <span className="text-slate-300">Estrellas mínimas:</span>
-                  <div className="flex flex-wrap items-center gap-1">
-                    {([0, 3, 4] as const).map((st) => (
-                      <button
-                        key={st}
-                        type="button"
-                        onClick={() => setHotelFilters({ minStars: st })}
-                        className={`px-2 py-1 rounded-lg border transition-colors ${
-                          hotelFilters.minStars === st
-                            ? "bg-purple-400 text-slate-950 border-purple-300 font-semibold"
-                            : "bg-slate-800 text-slate-300 border-slate-700 hover:text-white"
-                        }`}
-                      >
-                        {st === 0 ? "Todas" : `${st}★+`}
-                      </button>
-                    ))}
+                <div className="space-y-2 bg-slate-950/70 border border-purple-400/30 rounded-xl px-2.5 py-2 text-[11px]">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="text-slate-300">Estrellas mínimas:</span>
+                    <div className="flex flex-wrap items-center gap-1">
+                      {([0, 3, 4] as const).map((st) => (
+                        <button
+                          key={st}
+                          type="button"
+                          onClick={() => setHotelFilters({ minStars: st })}
+                          className={`px-2 py-1 rounded-lg border transition-colors ${
+                            hotelFilters.minStars === st
+                              ? "bg-purple-400 text-slate-950 border-purple-300 font-semibold"
+                              : "bg-slate-800 text-slate-300 border-slate-700 hover:text-white"
+                          }`}
+                        >
+                          {st === 0 ? "Todas" : `${st}★+`}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                  <div className="space-y-1 pt-1.5 border-t border-slate-800/80">
+                    <span className="block text-[10px] text-slate-400">Colores en mapa:</span>
+                    <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[10px] text-slate-200">
+                      {HOTEL_COLOR_LEGEND.map((item) => (
+                        <span
+                          key={item.category}
+                          title={item.label}
+                          className="inline-flex items-center gap-1 break-words"
+                        >
+                          <span
+                            aria-hidden="true"
+                            className="w-2.5 h-2.5 rounded-full shrink-0 border border-white/25"
+                            style={{ backgroundColor: item.color }}
+                          />
+                          <span>{item.shortLabel}</span>
+                        </span>
+                      ))}
+                    </div>
                   </div>
                 </div>
               )}

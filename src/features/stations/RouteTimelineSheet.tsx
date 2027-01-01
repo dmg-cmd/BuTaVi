@@ -19,7 +19,7 @@ import { useNaftaStore } from "../../app/store";
 import { searchLocations } from "../../services/geocoding/photonClient";
 import type { GeocodeResultItem } from "../../services/storage/db";
 import { FUEL_LABELS, type FuelPreference } from "../../types/fuel";
-import type { HotelRadiusKm } from "../../types/hotel";
+import type { HotelColorCategory, HotelRadiusKm } from "../../types/hotel";
 import type { PoiCategory, RoutePoiPlace } from "../../types/poi";
 import type { RouteStationResult, SortMode } from "../../types/route";
 import {
@@ -32,7 +32,13 @@ import {
 } from "../../types/search";
 import { formatDurationMin, formatEur, formatKm, formatKmFromMe, formatPricePerLiter } from "../../utils/formatters";
 import { buildRoadbookText, copyToClipboard } from "../../utils/gpsFormatters";
-import { filterAndSortHotels } from "../../utils/hotelHelpers";
+import {
+  filterAndSortHotels,
+  getHotelColorCategory,
+  getHotelTypeLabel,
+  getHotelVisualStyle,
+  HOTEL_COLOR_LEGEND,
+} from "../../utils/hotelHelpers";
 import { filterRoutePois } from "../../utils/userDistance";
 import { HotelCard } from "./HotelCard";
 import { PoiCard } from "./PoiCard";
@@ -278,6 +284,23 @@ export function RouteTimelineSheet() {
     () => filterAndSortHotels(hotels, hotelFilters),
     [hotels, hotelFilters]
   );
+
+  const hotelCategoryCounts = useMemo(() => {
+    const counts: Record<HotelColorCategory, number> = {
+      stars_5: 0,
+      stars_4: 0,
+      stars_3: 0,
+      stars_2: 0,
+      stars_1: 0,
+      hotel_unrated: 0,
+      hostel_motel: 0,
+      guest_apartment: 0,
+    };
+    for (const h of hotels) {
+      counts[getHotelColorCategory(h)] += 1;
+    }
+    return counts;
+  }, [hotels]);
 
   const topHotelBrands = useMemo(() => {
     const counts = new Map<string, number>();
@@ -1292,34 +1315,48 @@ export function RouteTimelineSheet() {
             )}
 
             {/* Banner fijado cuando hay un hotel seleccionado */}
-            {selectedHotel && sortMode === "hotels" && (
-              <div className="mx-3 mt-2 px-2.5 py-2 rounded-xl bg-purple-500/15 border border-purple-500/45 flex items-center justify-between gap-2 shrink-0">
-                <button
-                  type="button"
-                  onClick={() => scrollToHotelCard(selectedHotel.id)}
-                  className="min-w-0 flex-1 text-left flex items-center gap-2"
+            {selectedHotel && sortMode === "hotels" && (() => {
+              const selectedVisual = getHotelVisualStyle(selectedHotel);
+              const categoryText = selectedHotel.stars
+                ? `${selectedHotel.stars}★`
+                : selectedHotel.tourismType === "hotel"
+                ? "Sin ★"
+                : getHotelTypeLabel(selectedHotel.tourismType);
+              return (
+                <div
+                  style={{ borderColor: selectedVisual.color }}
+                  className="mx-3 mt-2 px-2.5 py-2 rounded-xl bg-slate-900/90 border flex items-center justify-between gap-2 shrink-0"
                 >
-                  <MapPin className="w-3.5 h-3.5 text-purple-400 shrink-0" />
-                  <div className="min-w-0">
-                    <div className="text-[11px] font-semibold text-purple-200 truncate">
-                      Hotel seleccionado · {selectedHotel.name}
-                      {selectedHotel.stars ? ` (${selectedHotel.stars}★)` : ""}
+                  <button
+                    type="button"
+                    onClick={() => scrollToHotelCard(selectedHotel.id)}
+                    className="min-w-0 flex-1 text-left flex items-center gap-2"
+                  >
+                    <span
+                      aria-hidden="true"
+                      className="w-3 h-3 rounded-full shrink-0 border border-white/40"
+                      style={{ backgroundColor: selectedVisual.color }}
+                    />
+                    <div className="min-w-0">
+                      <div className="text-[11px] font-semibold text-white truncate">
+                        Hotel seleccionado · {selectedHotel.name} ({categoryText})
+                      </div>
+                      <div className="text-[10px] text-slate-300 truncate">
+                        {selectedVisual.label} · {selectedHotel.address.city || "Toca para ver precios de hoy y GPS"}
+                      </div>
                     </div>
-                    <div className="text-[10px] text-purple-300/90">
-                      {selectedHotel.address.city || "Toca para ver precios de hoy y GPS"}
-                    </div>
-                  </div>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setSelectedHotelId(null)}
-                  className="p-1 rounded-lg text-purple-200/80 hover:text-white shrink-0"
-                  aria-label="Quitar selección"
-                >
-                  <X className="w-3.5 h-3.5" />
-                </button>
-              </div>
-            )}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setSelectedHotelId(null)}
+                    className="p-1 rounded-lg text-slate-300 hover:text-white shrink-0"
+                    aria-label="Quitar selección"
+                  >
+                    <X className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              );
+            })()}
 
             {/* Lista cronológica / Hoja de ruta / Comida / Paradas / Atracciones / Hoteles */}
             <div className="flex-1 min-h-0 overflow-y-auto thin-scroll p-3 space-y-2 pb-6">
@@ -1431,6 +1468,61 @@ export function RouteTimelineSheet() {
 
                       {hotels.length > 0 && (
                         <>
+                          {/* Leyenda interactiva de colores por estrellas y tipo de alojamiento */}
+                          <div className="space-y-1.5 pt-1 border-t border-slate-800/80">
+                            <div className="flex flex-wrap items-center justify-between gap-1.5">
+                              <span className="text-[10px] font-semibold text-slate-300 break-words">
+                                Colores por estrellas y tipo (toca para filtrar)
+                              </span>
+                              {hotelFilters.category !== null && (
+                                <button
+                                  type="button"
+                                  onClick={() => setHotelFilters({ category: null })}
+                                  className="text-[10px] text-sky-300 hover:text-sky-200 font-semibold shrink-0"
+                                >
+                                  Ver todos
+                                </button>
+                              )}
+                            </div>
+                            <div className="flex flex-wrap gap-1.5 text-[10px]">
+                              {HOTEL_COLOR_LEGEND.map((item) => {
+                                const count = hotelCategoryCounts[item.category];
+                                const active = hotelFilters.category === item.category;
+                                const isDisabled = count === 0 && !active;
+                                return (
+                                  <button
+                                    key={item.category}
+                                    type="button"
+                                    disabled={isDisabled}
+                                    aria-pressed={active}
+                                    onClick={() =>
+                                      setHotelFilters({
+                                        category: active ? null : item.category,
+                                      })
+                                    }
+                                    className={`inline-flex items-center gap-1.5 px-2 py-1 rounded-lg border transition-colors break-words ${
+                                      active
+                                        ? item.activePillClass
+                                        : isDisabled
+                                        ? "bg-slate-950/60 border-slate-800/80 text-slate-500 opacity-45 cursor-default"
+                                        : "bg-slate-950/80 border-slate-700 text-slate-200 hover:border-slate-500"
+                                    }`}
+                                  >
+                                    <span
+                                      aria-hidden="true"
+                                      className="w-2.5 h-2.5 rounded-full shrink-0 border border-white/25"
+                                      style={{ backgroundColor: item.color }}
+                                    />
+                                    <span>{item.label}</span>
+                                    {count > 0 && (
+                                      <span className="font-mono text-slate-300">({count})</span>
+                                    )}
+                                  </button>
+                                );
+                              })}
+                            </div>
+                          </div>
+
                           <div className="relative flex items-center pt-1 border-t border-slate-800/80">
                             <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 pointer-events-none" />
                             <input

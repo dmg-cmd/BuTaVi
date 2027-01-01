@@ -1,6 +1,6 @@
 # Manual de Usuario — BuTaVi (*Buscador Táctico para Viaje*)
 
-**Versión documentada:** `0.5.4`
+**Versión documentada:** `0.5.5`
 
 ---
 
@@ -20,7 +20,7 @@
 La pantalla se organiza en tres zonas principales:
 
 1. **Cabecera superior compacta**
-   - **Título y versión (`BuTaVi v0.5.4`):** pulsa sobre la cabecera para **plegar o desplegar** el panel de planificación y ver más mapa.
+   - **Título y versión (`BuTaVi v0.5.5`):** pulsa sobre la cabecera para **plegar o desplegar** el panel de planificación y ver más mapa.
    - **Botón `Borrar` / `Salir`:** limpia la ruta o búsqueda actual cuando hay una sesión activa.
    - **Botón `Aa` (tamaño de texto e interfaz):** abre un panel rápido con **`A-` / `A` / `A+`** y selección directa **`Normal` (100%)**, **`Grande` (115%)** y **`XL` (130%)**. La preferencia se guarda automáticamente y no altera el mapa MapLibre GL.
    - **Botón `GPX`:** importa un archivo `.gpx` desde el dispositivo para cargar un trayecto propio.
@@ -121,7 +121,7 @@ Al cambiar entre **Gasolina**, **Hoteles**, **Atracciones**, **Comida** y **Para
 
 - **Comida:** incluye subfiltros locales **`Todos`**, **`🍔 Comida rápida`**, **`🍽️ Restaurantes`** y **`🥐 Café / Panadería`**.
 - **Atracciones:** admite filtrado local instantáneo por **`Solo visitables ahora`** y **`Solo gratis`**.
-- **Hoteles:** permite ajustar estrellas mínimas y ver el listado ordenado según los filtros activos.
+- **Hoteles:** los marcadores del mapa, las tarjetas y el banner de selección se codifican por colores según sus estrellas (**`5★` Lujo** dorado, **`4★` Superior** morado, **`3★` Estándar** azul, **`2★` Básico** verde esmeralda, **`1★` Económico** naranja) o tipo de alojamiento sin estrellas (**Hotel sin ★** gris pizarra, **Hostal / Motel** rosa, **Casa / Apartamento** turquesa). Incluye una leyenda interactiva tanto en el mapa como en la lista para identificar cada color y filtrar con un toque.
 - **Avisos de fallo parcial:** en rutas largas, BuTaVi divide las consultas a Overpass por tramos; si algún tramo no responde, muestra los resultados obtenidos junto con un aviso visible.
 
 ### Enviar al navegador externo (Android y Web)

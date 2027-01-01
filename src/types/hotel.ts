@@ -1,5 +1,15 @@
 export type HotelTourismType = "hotel" | "motel" | "guest_house" | "hostel" | "apartment";
 
+export type HotelColorCategory =
+  | "stars_5"
+  | "stars_4"
+  | "stars_3"
+  | "stars_2"
+  | "stars_1"
+  | "hotel_unrated"
+  | "hostel_motel"
+  | "guest_apartment";
+
 export type HotelSearchMode = "place" | "nearby" | "route";
 
 export type HotelRadiusKm = 2 | 5 | 10 | 15 | 30;
@@ -41,6 +51,7 @@ export interface HotelPlace {
 export interface HotelFilters {
   query: string;
   minStars: number;
+  category: HotelColorCategory | null;
   onlyParking: boolean;
   onlyWifi: boolean;
   brand: string | null;

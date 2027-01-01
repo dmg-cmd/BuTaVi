@@ -1,6 +1,6 @@
 # BuTaVi (*Buscador Táctico para Viaje*)
 
-**Versión:** `0.5.4`
+**Versión:** `0.5.5`
 
 Aplicación móvil (**Android** y **PWA**) de planificación de viajes por carretera en **Europa Occidental y Central** (búsqueda de direcciones, rutas y POIs en 18 países) que compara precios oficiales de carburantes *Open Data* en **6 países (`ES, FR, PT, IT, SI, HR`)** y localiza **hoteles, atracciones, comida y paradas de descanso** en ruta o alrededor de un punto, con soporte offline parcial.
 
@@ -38,7 +38,7 @@ Aplicación móvil (**Android** y **PWA**) de planificación de viajes por carre
 Con *Depuración por USB* activada en el teléfono y el APK descargado o compilado en tu equipo:
 
 ```bash
-adb install -r BuTaVi-v0.5.4.apk
+adb install -r BuTaVi-v0.5.5.apk
 adb shell monkey -p com.delm.nafta -c android.intent.category.LAUNCHER 1
 ```
 

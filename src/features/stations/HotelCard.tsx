@@ -11,27 +11,24 @@ import {
   Share2,
 } from "lucide-react";
 import { useNaftaStore } from "../../app/store";
-import type { HotelPlace, HotelTourismType } from "../../types/hotel";
+import type { HotelPlace } from "../../types/hotel";
 import { formatKm, formatKmFromMe } from "../../utils/formatters";
 import {
   copyToClipboard,
   formatDecimalCoords,
   formatDmsCoords,
 } from "../../utils/gpsFormatters";
-import { buildHotelPriceLinks, shareHotelDestination } from "../../utils/hotelHelpers";
+import {
+  buildHotelPriceLinks,
+  getHotelTypeLabel,
+  getHotelVisualStyle,
+  shareHotelDestination,
+} from "../../utils/hotelHelpers";
 import {
   buildPointNavigationLinks,
   openExternalUrl,
   openInGoogleMaps,
 } from "./navigationLinks";
-
-const TYPE_LABEL: Record<HotelTourismType, string> = {
-  hotel: "Hotel",
-  motel: "Motel",
-  guest_house: "Casa de huéspedes",
-  hostel: "Hostal / Albergue",
-  apartment: "Apartamento",
-};
 
 interface HotelCardProps {
   hotel: HotelPlace;
@@ -78,6 +75,7 @@ export function HotelCard({
   const streetText = hotel.address.street || hotel.name;
   const postcodeText = hotel.address.postcode || "—";
   const cityText = hotel.address.city || "—";
+  const visual = getHotelVisualStyle(hotel);
 
   const handleCopy = async (
     e: React.MouseEvent,
@@ -107,9 +105,13 @@ export function HotelCard({
       role="button"
       tabIndex={0}
       onKeyDown={(e) => e.key === "Enter" && onSelect()}
-      className={`rounded-xl border p-3 transition-colors cursor-pointer ${
+      style={{
+        borderLeftColor: visual.color,
+        ...(selected ? { borderColor: visual.color } : {}),
+      }}
+      className={`rounded-xl border border-l-4 p-3 transition-colors cursor-pointer ${
         selected
-          ? "bg-slate-800 border-purple-400 ring-2 ring-purple-400/75 shadow-xl shadow-purple-500/15"
+          ? "bg-slate-800 ring-1 ring-white/25 shadow-xl"
           : hotel.isBehindUser
           ? "bg-slate-900/65 border-slate-800/80 opacity-80 hover:opacity-100 hover:border-slate-700"
           : "bg-slate-900/90 border-slate-800 hover:border-slate-700"
@@ -119,13 +121,31 @@ export function HotelCard({
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-1.5 flex-wrap">
+            <span
+              aria-hidden="true"
+              title={visual.label}
+              className="w-2.5 h-2.5 rounded-full shrink-0 border border-white/30"
+              style={{ backgroundColor: visual.color }}
+            />
             <span aria-hidden="true" className="text-xs">
               🏨
             </span>
             <span className="text-xs font-semibold text-white truncate">{hotel.name}</span>
-            {hotel.stars && (
-              <span className="text-[10px] px-1.5 py-0.5 rounded bg-amber-400/20 text-amber-200 border border-amber-400/40 font-semibold">
-                {"★".repeat(hotel.stars)}
+            {hotel.stars ? (
+              <span
+                title={visual.label}
+                className={`text-[10px] px-1.5 py-0.5 rounded border font-semibold ${visual.badgeClass}`}
+              >
+                {"★".repeat(hotel.stars)} {hotel.stars}★
+              </span>
+            ) : (
+              <span
+                title={visual.label}
+                className={`text-[10px] px-1.5 py-0.5 rounded border font-semibold ${visual.badgeClass}`}
+              >
+                {hotel.tourismType === "hotel"
+                  ? "Hotel · Sin ★"
+                  : getHotelTypeLabel(hotel.tourismType)}
               </span>
             )}
             {hotel.brand && (
@@ -133,9 +153,9 @@ export function HotelCard({
                 {hotel.brand}
               </span>
             )}
-            {hotel.tourismType !== "hotel" && (
+            {hotel.stars && hotel.tourismType !== "hotel" && (
               <span className="text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700">
-                {TYPE_LABEL[hotel.tourismType]}
+                {getHotelTypeLabel(hotel.tourismType)}
               </span>
             )}
             {hotel.parking && (
